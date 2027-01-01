@@ -20,6 +20,7 @@ from datetime import datetime
 from pathlib import Path
 from tkinter import filedialog, messagebox, ttk, simpledialog
 import webbrowser
+import subprocess
 
 BG = "#100d20"
 PANEL = "#1b1630"
@@ -167,26 +168,25 @@ class StatusCentre(tk.Tk):
         self.label(sidebar, "✦ CONFIGKIT", 15, GOLD, True).pack(anchor="w", pady=(4, 2))
         self.label(sidebar, "RECOVERY VIP", 9, MUTED, True).pack(anchor="w", pady=(0, 24))
         self.label(sidebar, "WORKSPACE", 8, MUTED, True).pack(anchor="w", pady=(0, 8))
+        self.label(sidebar, "CENTRES", 8, MUTED, True).pack(anchor="w", pady=(0, 8))
         self.nav_status = self.button(sidebar, "▣  Status Centre", lambda: self.show_page("status"))
-        self.nav_status.pack(fill="x", pady=5)
+        self.nav_status.pack(fill="x", pady=4)
         self.nav_tasks = self.button(sidebar, "▤  Task Manager", lambda: self.show_page("tasks"))
-        self.nav_tasks.pack(fill="x", pady=5)
-        tk.Frame(sidebar, bg="#49375f", height=1).pack(fill="x", pady=16)
+        self.nav_tasks.pack(fill="x", pady=4)
+        self.button(sidebar, "⌕  Scan Centre", lambda: self.launch_centre("configkit_recovery.py")).pack(fill="x", pady=4)
+        self.button(sidebar, "▣  Backup Centre", lambda: self.launch_centre("backup_manager.py")).pack(fill="x", pady=4)
+        self.button(sidebar, "↻  Restore Centre", lambda: self.launch_centre("restore_manager.py")).pack(fill="x", pady=4)
+        self.button(sidebar, "⚒  Repair Centre", lambda: self.launch_centre("repair_manager.py")).pack(fill="x", pady=4)
+        tk.Frame(sidebar, bg="#49375f", height=1).pack(fill="x", pady=13)
         self.label(sidebar, "SOCIAL", 8, MUTED, True).pack(anchor="w", pady=(0, 8))
-        github_link = tk.Label(sidebar, text="↗  GitHub", bg=PANEL, fg=GOLD,
-                               font=("Segoe UI", 10, "bold"), cursor="hand2")
-        github_link.pack(anchor="w", pady=5)
+        github_link = tk.Label(sidebar, text="↗  GitHub", bg=PANEL, fg=GOLD, font=("Segoe UI", 10, "bold"), cursor="hand2")
+        github_link.pack(anchor="w", pady=4)
         github_link.bind("<Button-1>", lambda _event: webbrowser.open("https://github.com/huynhw19"))
-        self.label(sidebar, "Open ConfigKit Recovery\non GitHub", 8, MUTED).pack(anchor="w", pady=(2, 0))
-
-        tk.Frame(sidebar, bg="#49375f", height=1).pack(fill="x", pady=16)
+        tk.Frame(sidebar, bg="#49375f", height=1).pack(fill="x", pady=13)
         self.label(sidebar, "WEBSITE", 8, MUTED, True).pack(anchor="w", pady=(0, 8))
-        website_link = tk.Label(sidebar, text="🌐  ConfigKit Website", bg=PANEL, fg=GOLD,
-                                font=("Segoe UI", 10, "bold"), cursor="hand2")
-        website_link.pack(anchor="w", pady=5)
+        website_link = tk.Label(sidebar, text="🌐  ConfigKit Website", bg=PANEL, fg=GOLD, font=("Segoe UI", 10, "bold"), cursor="hand2")
+        website_link.pack(anchor="w", pady=4)
         website_link.bind("<Button-1>", lambda _event: webbrowser.open("https://huynhw19.github.io"))
-        self.label(sidebar, "Visit the ConfigKit home page", 8, MUTED).pack(anchor="w", pady=(2, 0))
-
         content = tk.Frame(shell, bg=BG)
         content.pack(side="left", fill="both", expand=True)
 
@@ -256,6 +256,18 @@ class StatusCentre(tk.Tk):
         self._build_task_page()
         self.load_tasks()
         self.show_page("status")
+
+    def launch_centre(self, filename):
+        """Launch another ConfigKit Recovery centre as a separate desktop window."""
+        target = Path(__file__).resolve().parent / filename
+        if not target.is_file():
+            messagebox.showerror("Centre unavailable", f"Could not find {filename} in the ConfigKit Recovery folder.")
+            return
+        try:
+            subprocess.Popen([sys.executable, str(target)], cwd=str(target.parent))
+            self.status_label.configure(text=f"Launched {filename}.")
+        except OSError as exc:
+            messagebox.showerror("Could not open centre", str(exc))
 
     def show_page(self, page):
         self.status_page.pack_forget()
