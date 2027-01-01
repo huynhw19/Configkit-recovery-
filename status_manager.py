@@ -21,6 +21,7 @@ from pathlib import Path
 from tkinter import filedialog, messagebox, ttk, simpledialog
 import webbrowser
 import subprocess
+import runpy
 
 BG = "#100d20"
 PANEL = "#1b1630"
@@ -271,8 +272,9 @@ class StatusCentre(tk.Tk):
                    if getattr(sys, "frozen", False)
                    else Path(__file__).resolve().parent)
         if getattr(sys, "frozen", False):
-            target = app_dir / (Path(filename).stem + ".exe")
-            command = [str(target)]
+            bundle_dir = Path(getattr(sys, "_MEIPASS", app_dir))
+            target = bundle_dir / filename
+            command = [sys.executable, "--centre", filename]
         else:
             target = app_dir / filename
             command = [sys.executable, str(target)]
@@ -492,4 +494,20 @@ class StatusCentre(tk.Tk):
 
 
 if __name__ == "__main__":
-    StatusCentre().mainloop()
+    # A single packaged EXE can open any bundled centre in its own process.
+    if len(sys.argv) >= 3 and sys.argv[1] == "--centre":
+        centre_name = Path(sys.argv[2]).name
+        allowed_centres = {
+            "configkit_recovery.py", "backup_manager.py", "restore_manager.py",
+            "repair_manager.py", "error_log_manager.py", "reset_manager.py",
+            "disk_manager.py", "settings_manager.py", "about_manager.py",
+        }
+        if centre_name not in allowed_centres:
+            raise SystemExit("Unknown ConfigKit Recovery centre.")
+        base = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
+        centre_script = base / centre_name
+        if not centre_script.is_file():
+            raise SystemExit(f"Centre is missing from this build: {centre_name}")
+        runpy.run_path(str(centre_script), run_name="__main__")
+    else:
+        StatusCentre().mainloop()
