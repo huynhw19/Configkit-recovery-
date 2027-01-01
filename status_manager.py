@@ -181,6 +181,7 @@ class StatusCentre(tk.Tk):
         self.button(sidebar, "↺  Reset Centre", lambda: self.launch_centre("reset_manager.py")).pack(fill="x", pady=4)
         self.button(sidebar, "💽  Disk Manager", lambda: self.launch_centre("disk_manager.py")).pack(fill="x", pady=4)
         self.button(sidebar, "⚙  Settings Centre", lambda: self.launch_centre("settings_manager.py")).pack(fill="x", pady=4)
+        self.button(sidebar, "ⓘ  About ConfigKit Recovery", lambda: self.launch_centre("about_manager.py")).pack(fill="x", pady=4)
         tk.Frame(sidebar, bg="#49375f", height=1).pack(fill="x", pady=13)
         self.label(sidebar, "SOCIAL", 8, MUTED, True).pack(anchor="w", pady=(0, 8))
         github_link = tk.Label(sidebar, text="↗  GitHub", bg=PANEL, fg=GOLD, font=("Segoe UI", 10, "bold"), cursor="hand2")
