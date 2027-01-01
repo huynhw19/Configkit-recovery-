@@ -1,0 +1,61 @@
+name: Build ConfigKit Recovery VIP Windows Installer
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "installer/**"
+      - "ConfigKitRecovery.bat"
+      - "*.py"
+      - ".github/workflows/build-windows-installer.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-installer:
+    name: Build VIP Windows setup executable
+    runs-on: windows-latest
+    steps:
+      - name: Check out ConfigKit Recovery
+        uses: actions/checkout@v4
+
+      - name: Install Inno Setup
+        shell: pwsh
+        run: choco install innosetup --yes --no-progress
+
+      - name: Compile ConfigKit Recovery VIP installer
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) {
+            throw "Inno Setup compiler was not found at $iscc"
+          }
+          & $iscc "installer\ConfigKitRecovery.iss"
+          if ($LASTEXITCODE -ne 0) {
+            throw "Inno Setup compilation failed with exit code $LASTEXITCODE"
+          }
+          $installer = "installer-output\ConfigKit-Recovery-VIP-Setup.exe"
+          if (-not (Test-Path $installer)) {
+            throw "Expected installer was not created: $installer"
+          }
+          Get-Item $installer | Format-List Name,Length,FullName
+
+      - name: Upload installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ConfigKit-Recovery-VIP-Windows-Installer
+          path: installer-output/ConfigKit-Recovery-VIP-Setup.exe
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish installer as a GitHub prerelease asset
+        if: github.event_name == 'push'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: configkit-recovery-vip-build-${{ github.run_number }}
+          name: ConfigKit Recovery VIP Windows Installer — Build ${{ github.run_number }}
+          prerelease: true
+          generate_release_notes: true
+          files: installer-output/ConfigKit-Recovery-VIP-Setup.exe
