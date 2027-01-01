@@ -1,0 +1,83 @@
+name: Build ConfigKit Recovery VIP Windows EXE
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "*.py"
+      - ".github/workflows/build-windows-executables.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows-executables:
+    runs-on: windows-latest
+    steps:
+      - name: Check out ConfigKit Recovery
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install PyInstaller
+        run: python -m pip install --upgrade pip pyinstaller
+
+      - name: Build every desktop centre
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $apps = @(
+            "status_manager",
+            "configkit_recovery",
+            "backup_manager",
+            "restore_manager",
+            "repair_manager",
+            "error_log_manager",
+            "reset_manager",
+            "disk_manager",
+            "settings_manager",
+            "about_manager"
+          )
+          New-Item -ItemType Directory -Force -Path "dist" | Out-Null
+          foreach ($app in $apps) {
+            Write-Host "Building $app.exe"
+            python -m PyInstaller --noconfirm --clean --onefile --windowed --name $app --distpath dist --workpath "build/$app" --specpath "build/specs" "$app.py"
+            if ($LASTEXITCODE -ne 0) {
+              throw "PyInstaller failed while building $app"
+            }
+          }
+
+      - name: Verify expected executable files exist
+        shell: pwsh
+        run: |
+          $expected = @(
+            "status_manager.exe",
+            "configkit_recovery.exe",
+            "backup_manager.exe",
+            "restore_manager.exe",
+            "repair_manager.exe",
+            "error_log_manager.exe",
+            "reset_manager.exe",
+            "disk_manager.exe",
+            "settings_manager.exe",
+            "about_manager.exe"
+          )
+          foreach ($file in $expected) {
+            $path = Join-Path "dist" $file
+            if (-not (Test-Path $path)) {
+              throw "Missing expected executable: $file"
+            }
+            Write-Host "Found $file"
+          }
+
+      - name: Upload ConfigKit Recovery VIP EXE suite
+        uses: actions/upload-artifact@v4
+        with:
+          name: ConfigKit-Recovery-VIP-Windows-EXE
+          path: dist/*.exe
+          if-no-files-found: error
+          retention-days: 14
