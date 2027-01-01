@@ -5,7 +5,7 @@
 #define MyRepoURL "https://github.com/huynhw19/Configkit-recovery-"
 
 [Setup]
-AppId={{A8C2B9B0-7C43-4D88-9B4D-CKR20270001}
+AppId={{A8C2B9B0-7C43-4D88-9B4D-202700010001}
 AppName={#MyAppName}
 AppVersion={#MyAppVersion}
 AppPublisher={#MyAppPublisher}
@@ -17,7 +17,6 @@ DefaultGroupName=ConfigKit Recovery VIP
 DisableProgramGroupPage=yes
 OutputDir=..\installer-output
 OutputBaseFilename=ConfigKit-Recovery-VIP-Setup
-SetupIconFile=
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
@@ -26,11 +25,6 @@ UninstallDisplayName=ConfigKit Recovery VIP
 UninstallDisplayIcon={app}\ConfigKitRecovery.bat
 ArchitecturesInstallIn64BitMode=x64
 ArchitecturesAllowed=x64
-WizardSmallImageFile=
-WizardImageFile=
-LicenseFile=
-InfoBeforeFile=
-InfoAfterFile=
 ; The installer deploys Python source modules. Python 3.10+ is required to run them.
 
 [Languages]
