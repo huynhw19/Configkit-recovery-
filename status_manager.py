@@ -14,10 +14,11 @@ import socket
 import sys
 import threading
 import time
+import json
 import tkinter as tk
 from datetime import datetime
 from pathlib import Path
-from tkinter import filedialog, messagebox, ttk
+from tkinter import filedialog, messagebox, ttk, simpledialog
 import webbrowser
 
 BG = "#100d20"
@@ -136,6 +137,7 @@ class StatusCentre(tk.Tk):
         self.minsize(780, 620)
         self.configure(bg=BG)
         self.results = []
+        self.tasks = []
         self._build()
         self.refresh()
 
@@ -165,7 +167,10 @@ class StatusCentre(tk.Tk):
         self.label(sidebar, "✦ CONFIGKIT", 15, GOLD, True).pack(anchor="w", pady=(4, 2))
         self.label(sidebar, "RECOVERY VIP", 9, MUTED, True).pack(anchor="w", pady=(0, 24))
         self.label(sidebar, "WORKSPACE", 8, MUTED, True).pack(anchor="w", pady=(0, 8))
-        self.label(sidebar, "▣  Status Centre", 10, FG, True).pack(anchor="w", pady=7)
+        self.nav_status = self.button(sidebar, "▣  Status Centre", lambda: self.show_page("status"))
+        self.nav_status.pack(fill="x", pady=5)
+        self.nav_tasks = self.button(sidebar, "▤  Task Manager", lambda: self.show_page("tasks"))
+        self.nav_tasks.pack(fill="x", pady=5)
         tk.Frame(sidebar, bg="#49375f", height=1).pack(fill="x", pady=16)
         self.label(sidebar, "SOCIAL", 8, MUTED, True).pack(anchor="w", pady=(0, 8))
         github_link = tk.Label(sidebar, text="↗  GitHub", bg=PANEL, fg=GOLD,
@@ -186,6 +191,7 @@ class StatusCentre(tk.Tk):
 
         body = tk.Frame(content, bg=BG, padx=24)
         body.pack(fill="both", expand=True)
+        self.status_page = body
 
         overview = self.card(body)
         overview.pack(fill="x", pady=6)
@@ -237,6 +243,151 @@ class StatusCentre(tk.Tk):
         self.status_label = self.label(footer, "Read-only status checks. No system changes are made.", 9, MUTED)
         self.status_label.pack(side="left")
         self.button(footer, "About safety", self.about).pack(side="right")
+
+        self.task_page = tk.Frame(content, bg=BG, padx=24, pady=18)
+        self._build_task_page()
+        self.load_tasks()
+        self.show_page("status")
+
+    def show_page(self, page):
+        self.status_page.pack_forget()
+        self.task_page.pack_forget()
+        if page == "tasks":
+            self.task_page.pack(fill="both", expand=True)
+            self.status_label.configure(text="Task Manager — changes are saved locally.")
+        else:
+            self.status_page.pack(fill="both", expand=True)
+            self.status_label.configure(text="Status Centre — read-only system checks.")
+        self.active_page = page
+
+    def _build_task_page(self):
+        self.label(self.task_page, "✦ CONFIGKIT RECOVERY", 11, GOLD, True).pack(anchor="w")
+        self.label(self.task_page, "VIP Task Manager", 25, FG, True).pack(anchor="w", pady=(2, 3))
+        self.label(self.task_page, "Create, edit, complete and organise your own tasks.", 10, MUTED).pack(anchor="w", pady=(0, 14))
+
+        summary = self.card(self.task_page)
+        summary.pack(fill="x", pady=6)
+        self.task_summary = self.label(summary, "0 tasks", 12, GOLD, True)
+        self.task_summary.pack(anchor="w")
+
+        actions = self.card(self.task_page)
+        actions.pack(fill="x", pady=6)
+        row = tk.Frame(actions, bg=PANEL)
+        row.pack(fill="x")
+        self.button(row, "＋ Add task", self.add_task, True).pack(side="left", padx=(0, 7))
+        self.button(row, "✎ Edit selected", self.edit_task).pack(side="left", padx=7)
+        self.button(row, "✓ Mark complete", self.complete_task).pack(side="left", padx=7)
+        self.button(row, "Delete selected", self.delete_task).pack(side="left", padx=7)
+
+        listing = self.card(self.task_page)
+        listing.pack(fill="both", expand=True, pady=6)
+        self.task_tree = ttk.Treeview(listing, columns=("status", "created", "notes"),
+                                      show="tree headings", selectmode="browse")
+        self.task_tree.heading("#0", text="Task")
+        self.task_tree.heading("status", text="Status")
+        self.task_tree.heading("created", text="Created")
+        self.task_tree.heading("notes", text="Notes")
+        self.task_tree.column("#0", width=230)
+        self.task_tree.column("status", width=100, anchor="center")
+        self.task_tree.column("created", width=145, anchor="center")
+        self.task_tree.column("notes", width=320)
+        self.task_tree.pack(fill="both", expand=True)
+        self.task_tree.tag_configure("Done", foreground=GREEN)
+        self.task_tree.tag_configure("Open", foreground=AMBER)
+
+        self.label(self.task_page,
+                   "Your task list is stored in configkit_tasks.json. It does not stop or modify Windows processes.",
+                   9, MUTED).pack(anchor="w", pady=8)
+
+    def load_tasks(self):
+        task_file = Path(__file__).resolve().parent / "configkit_tasks.json"
+        try:
+            if task_file.exists():
+                data = json.loads(task_file.read_text(encoding="utf-8"))
+                self.tasks = data if isinstance(data, list) else []
+            else:
+                self.tasks = []
+        except (OSError, json.JSONDecodeError):
+            self.tasks = []
+            messagebox.showwarning("Task list", "The saved task list could not be read. A fresh list is ready.")
+        self.render_tasks()
+
+    def save_tasks(self):
+        task_file = Path(__file__).resolve().parent / "configkit_tasks.json"
+        try:
+            task_file.write_text(json.dumps(self.tasks, indent=2, ensure_ascii=False), encoding="utf-8")
+            self.render_tasks()
+            return True
+        except OSError as exc:
+            messagebox.showerror("Save failed", f"Could not save tasks:\\n{exc}")
+            return False
+
+    def selected_task_index(self):
+        selected = self.task_tree.selection()
+        if not selected:
+            messagebox.showinfo("Select a task", "Choose a task first.")
+            return None
+        return int(selected[0])
+
+    def add_task(self):
+        title = simpledialog.askstring("Add task", "Task title:", parent=self)
+        if title is None:
+            return
+        title = title.strip()
+        if not title:
+            messagebox.showwarning("Task title", "Enter a task title.")
+            return
+        notes = simpledialog.askstring("Task notes", "Optional notes:", parent=self) or ""
+        self.tasks.append({"title": title, "notes": notes.strip(), "status": "Open",
+                           "created": datetime.now().astimezone().strftime("%Y-%m-%d %H:%M")})
+        self.save_tasks()
+
+    def edit_task(self):
+        index = self.selected_task_index()
+        if index is None:
+            return
+        task = self.tasks[index]
+        title = simpledialog.askstring("Edit task", "Task title:", initialvalue=task["title"], parent=self)
+        if title is None:
+            return
+        title = title.strip()
+        if not title:
+            messagebox.showwarning("Task title", "Task title cannot be empty.")
+            return
+        notes = simpledialog.askstring("Edit notes", "Task notes:", initialvalue=task.get("notes", ""), parent=self)
+        if notes is None:
+            return
+        task["title"], task["notes"] = title, notes.strip()
+        self.save_tasks()
+
+    def complete_task(self):
+        index = self.selected_task_index()
+        if index is None:
+            return
+        self.tasks[index]["status"] = "Done" if self.tasks[index].get("status") != "Done" else "Open"
+        self.save_tasks()
+
+    def delete_task(self):
+        index = self.selected_task_index()
+        if index is None:
+            return
+        title = self.tasks[index].get("title", "this task")
+        if messagebox.askyesno("Delete task", f"Delete '{title}' from your task list?"):
+            del self.tasks[index]
+            self.save_tasks()
+
+    def render_tasks(self):
+        if not hasattr(self, "task_tree"):
+            return
+        for item in self.task_tree.get_children():
+            self.task_tree.delete(item)
+        for index, task in enumerate(self.tasks):
+            status = task.get("status", "Open")
+            self.task_tree.insert("", "end", iid=str(index), text=task.get("title", "Untitled"),
+                                  values=(status, task.get("created", ""), task.get("notes", "")),
+                                  tags=(status,))
+        done = sum(task.get("status") == "Done" for task in self.tasks)
+        self.task_summary.configure(text=f"{len(self.tasks)} tasks  •  {done} completed  •  {len(self.tasks) - done} open")
 
     def refresh(self):
         self.status_label.configure(text="Refreshing 50 status checks…")
