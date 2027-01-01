@@ -17,7 +17,8 @@ import time
 import tkinter as tk
 from datetime import datetime
 from pathlib import Path
-from tkinter import messagebox, ttk
+from tkinter import filedialog, messagebox, ttk
+import webbrowser
 
 BG = "#100d20"
 PANEL = "#1b1630"
@@ -98,9 +99,6 @@ def make_checks():
     for key in ("PATH", "TEMP", "TMP", "USERPROFILE", "HOMEDRIVE",
                 "HOMEPATH", "SYSTEMROOT", "WINDIR", "APPDATA", "LOCALAPPDATA"):
         value(f"{key} environment", env_check(key), "Environment")
-    value("Home read permission", lambda: ("Readable" if os.access(home, os.R_OK) else "Not readable",
-          os.access(home, os.R_OK), str(home)), "Environment")
-    value("Home write permission", writable_check(home), "Environment")
 
     # Time, network identity and process (10)
     value("Local date and time", lambda: (datetime.now().astimezone().isoformat(timespec="seconds"), True, "Local system clock."), "System")
@@ -158,14 +156,35 @@ class StatusCentre(tk.Tk):
                          cursor="hand2")
 
     def _build(self):
-        header = tk.Frame(self, bg=BG, padx=24, pady=17)
+        shell = tk.Frame(self, bg=BG)
+        shell.pack(fill="both", expand=True)
+
+        sidebar = tk.Frame(shell, bg=PANEL, width=190, padx=14, pady=20)
+        sidebar.pack(side="left", fill="y")
+        sidebar.pack_propagate(False)
+        self.label(sidebar, "✦ CONFIGKIT", 15, GOLD, True).pack(anchor="w", pady=(4, 2))
+        self.label(sidebar, "RECOVERY VIP", 9, MUTED, True).pack(anchor="w", pady=(0, 24))
+        self.label(sidebar, "WORKSPACE", 8, MUTED, True).pack(anchor="w", pady=(0, 8))
+        self.label(sidebar, "▣  Status Centre", 10, FG, True).pack(anchor="w", pady=7)
+        tk.Frame(sidebar, bg="#49375f", height=1).pack(fill="x", pady=16)
+        self.label(sidebar, "SOCIAL", 8, MUTED, True).pack(anchor="w", pady=(0, 8))
+        github_link = tk.Label(sidebar, text="↗  GitHub", bg=PANEL, fg=GOLD,
+                               font=("Segoe UI", 10, "bold"), cursor="hand2")
+        github_link.pack(anchor="w", pady=5)
+        github_link.bind("<Button-1>", lambda _event: webbrowser.open("https://github.com/huynhw19"))
+        self.label(sidebar, "Open ConfigKit Recovery\non GitHub", 8, MUTED).pack(anchor="w", pady=(2, 0))
+
+        content = tk.Frame(shell, bg=BG)
+        content.pack(side="left", fill="both", expand=True)
+
+        header = tk.Frame(content, bg=BG, padx=24, pady=17)
         header.pack(fill="x")
         self.label(header, "✦ CONFIGKIT RECOVERY", 11, GOLD, True).pack(anchor="w")
         self.label(header, "VIP Status Centre", 25, FG, True).pack(anchor="w")
         self.label(header, "50 read-only checks for runtime, storage, environment and recovery tools.",
                    10, MUTED).pack(anchor="w")
 
-        body = tk.Frame(self, bg=BG, padx=24)
+        body = tk.Frame(content, bg=BG, padx=24)
         body.pack(fill="both", expand=True)
 
         overview = self.card(body)
