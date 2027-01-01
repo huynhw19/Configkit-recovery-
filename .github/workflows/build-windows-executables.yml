@@ -50,7 +50,8 @@ jobs:
             "--specpath", "build"
           )
           foreach ($centre in $centres) {
-            $args += @("--add-data", "$centre;.")
+            $sourceFile = (Resolve-Path $centre).Path
+            $args += @("--add-data", "$sourceFile;.")
           }
           $args += "status_manager.py"
           python @args
