@@ -177,6 +177,7 @@ class StatusCentre(tk.Tk):
         self.button(sidebar, "▣  Backup Centre", lambda: self.launch_centre("backup_manager.py")).pack(fill="x", pady=4)
         self.button(sidebar, "↻  Restore Centre", lambda: self.launch_centre("restore_manager.py")).pack(fill="x", pady=4)
         self.button(sidebar, "⚒  Repair Centre", lambda: self.launch_centre("repair_manager.py")).pack(fill="x", pady=4)
+        self.button(sidebar, "⚠  Error Log Centre", lambda: self.launch_centre("error_log_manager.py")).pack(fill="x", pady=4)
         tk.Frame(sidebar, bg="#49375f", height=1).pack(fill="x", pady=13)
         self.label(sidebar, "SOCIAL", 8, MUTED, True).pack(anchor="w", pady=(0, 8))
         github_link = tk.Label(sidebar, text="↗  GitHub", bg=PANEL, fg=GOLD, font=("Segoe UI", 10, "bold"), cursor="hand2")
