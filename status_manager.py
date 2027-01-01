@@ -336,7 +336,10 @@ class StatusCentre(tk.Tk):
                    9, MUTED).pack(anchor="w", pady=8)
 
     def load_tasks(self):
-        task_file = Path(__file__).resolve().parent / "configkit_tasks.json"
+        app_dir = (Path(sys.executable).resolve().parent
+                   if getattr(sys, "frozen", False)
+                   else Path(__file__).resolve().parent)
+        task_file = app_dir / "configkit_tasks.json"
         try:
             if task_file.exists():
                 data = json.loads(task_file.read_text(encoding="utf-8"))
