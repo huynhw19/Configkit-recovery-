@@ -115,7 +115,10 @@ def make_checks():
     value("Network interface name", lambda: (socket.gethostname(), True, "Hostname only; no external connection test is performed."), "System")
 
     # ConfigKit Recovery workspace and safety (10)
-    app_dir = Path(__file__).resolve().parent
+    # In a PyInstaller build, keep user data beside the installed executable.
+    app_dir = (Path(sys.executable).resolve().parent
+               if getattr(sys, "frozen", False)
+               else Path(__file__).resolve().parent)
     value("Recovery app folder", path_check(app_dir), "Recovery")
     value("Recovery app folder writable", writable_check(app_dir), "Recovery")
     value("Scan Centre source file", path_check(app_dir / "configkit_recovery.py"), "Recovery")
@@ -264,13 +267,21 @@ class StatusCentre(tk.Tk):
 
     def launch_centre(self, filename):
         """Launch another ConfigKit Recovery centre as a separate desktop window."""
-        target = Path(__file__).resolve().parent / filename
+        app_dir = (Path(sys.executable).resolve().parent
+                   if getattr(sys, "frozen", False)
+                   else Path(__file__).resolve().parent)
+        if getattr(sys, "frozen", False):
+            target = app_dir / (Path(filename).stem + ".exe")
+            command = [str(target)]
+        else:
+            target = app_dir / filename
+            command = [sys.executable, str(target)]
         if not target.is_file():
-            messagebox.showerror("Centre unavailable", f"Could not find {filename} in the ConfigKit Recovery folder.")
+            messagebox.showerror("Centre unavailable", f"Could not find {target.name} in the ConfigKit Recovery folder.")
             return
         try:
-            subprocess.Popen([sys.executable, str(target)], cwd=str(target.parent))
-            self.status_label.configure(text=f"Launched {filename}.")
+            subprocess.Popen(command, cwd=str(app_dir))
+            self.status_label.configure(text=f"Launched {Path(filename).stem.replace('_', ' ').title()}.")
         except OSError as exc:
             messagebox.showerror("Could not open centre", str(exc))
 
