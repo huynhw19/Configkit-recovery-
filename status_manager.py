@@ -179,6 +179,14 @@ class StatusCentre(tk.Tk):
         github_link.bind("<Button-1>", lambda _event: webbrowser.open("https://github.com/huynhw19"))
         self.label(sidebar, "Open ConfigKit Recovery\non GitHub", 8, MUTED).pack(anchor="w", pady=(2, 0))
 
+        tk.Frame(sidebar, bg="#49375f", height=1).pack(fill="x", pady=16)
+        self.label(sidebar, "WEBSITE", 8, MUTED, True).pack(anchor="w", pady=(0, 8))
+        website_link = tk.Label(sidebar, text="🌐  ConfigKit Website", bg=PANEL, fg=GOLD,
+                                font=("Segoe UI", 10, "bold"), cursor="hand2")
+        website_link.pack(anchor="w", pady=5)
+        website_link.bind("<Button-1>", lambda _event: webbrowser.open("https://huynhw19.github.io"))
+        self.label(sidebar, "Visit the ConfigKit home page", 8, MUTED).pack(anchor="w", pady=(2, 0))
+
         content = tk.Frame(shell, bg=BG)
         content.pack(side="left", fill="both", expand=True)
 
