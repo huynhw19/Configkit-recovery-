@@ -51,3 +51,8 @@ Filename: "https://huynhw19.github.io"; Description: "Visit the ConfigKit websit
 [UninstallDelete]
 Type: filesandordirs; Name: "{app}\__pycache__"
 ; User-created JSON data, backups, reports and snapshots are intentionally preserved.
+
+[Messages]
+WelcomeLabel1=Welcome to [name] VIP Setup!
+WelcomeLabel2=Your friendly ConfigKit Recovery setup wizard is ready.\n\nTip: Keep important backups on a separate, healthy drive.\n\nWebsite: https://huynhw19.github.io\nGitHub: https://github.com/huynhw19/Configkit-recovery-
+FinishedLabel=ConfigKit Recovery VIP has been installed. You can launch it now or visit the ConfigKit website for more information.
