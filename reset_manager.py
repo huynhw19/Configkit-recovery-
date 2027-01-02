@@ -14,8 +14,9 @@ import tkinter as tk
 from datetime import datetime
 from pathlib import Path
 from tkinter import messagebox, ttk
+from app_paths import user_data_dir
 
-ROOT = Path(__file__).resolve().parent
+ROOT = user_data_dir()
 STATE_FILE = ROOT / "configkit_reset_state.json"
 TASK_FILE = ROOT / "configkit_tasks.json"
 LOG_FILE = ROOT / "configkit_error_logs.jsonl"
