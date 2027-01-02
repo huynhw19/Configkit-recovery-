@@ -1,32 +1,25 @@
 # ConfigKit Recovery VIP — Windows Installer
 
-This folder contains the Inno Setup recipe for a friendly, branded Windows installer.
+This folder contains the Inno Setup recipe for the self-contained Windows installer.
 
 ## What it installs
-- ConfigKit Recovery Python centre modules (`.py` files).
-- A friendly `ConfigKitRecovery.bat` launcher.
+- One bundled `ConfigKitRecovery.exe` containing the Status Centre and all bundled Recovery centres.
 - Start Menu shortcuts for the app, ConfigKit website and GitHub project.
 - An optional desktop shortcut.
-- An optional post-install launch and website visit.
+- An optional post-install launch.
 
-## Friendly installer touches
-- VIP-branded product name and publisher details.
-- Modern Inno Setup wizard.
-- Clear launch shortcut and useful website/GitHub links.
-- Launcher tips and a helpful Python download link if Python is missing.
-- Uninstaller removes the installed application files but does not deliberately remove user-created backups, reports, snapshots or JSON app data.
+## Requirements
+- 64-bit Windows.
+- No separate Python installation is required. Python and the application runtime are bundled into the executable.
 
-## Requirements and build
-1. Install Python 3.10 or newer on Windows. The app uses Tkinter, which is normally included with the standard Windows Python installer.
-2. Install Inno Setup from its official website: https://jrsoftware.org/isinfo.php
-3. Open `ConfigKitRecovery.iss` in Inno Setup Compiler.
-4. Choose **Build → Compile**.
-5. The setup executable is written to `installer-output\ConfigKit-Recovery-VIP-Setup.exe`.
+## Build
+The GitHub Actions workflow `.github/workflows/build-windows-installer.yml` builds the single-file application with PyInstaller, then packages it with Inno Setup. The final setup file is written to `installer-output\\ConfigKit-Recovery-VIP-Setup.exe`.
 
-This installer deploys the Python source modules and launches the Status Centre. It is not a self-contained EXE: Python 3.10+ must already be installed. The centre modules currently open in separate windows.
+## Data and permissions
+The installer uses a per-user installation folder and does not request administrator access. Settings, tasks, logs and app-generated reports are stored under the current user's Local AppData folder, not inside the installed program directory. Uninstalling the application does not intentionally delete those user data files.
 
 ## Safety
-The installer does not format disks, alter partitions, change Windows system settings, or install drivers. The app's own centre-specific safety limits still apply.
+The scanner is read-only. The application does not format disks, alter partitions, change Windows system settings, or install drivers. Review each centre's safety notices before using it.
 
 ## Project links
 - Website: https://huynhw19.github.io
