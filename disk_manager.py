@@ -16,6 +16,7 @@ import tkinter as tk
 from datetime import datetime
 from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
+from app_paths import user_data_dir
 
 BG, PANEL, GOLD = "#100d20", "#1b1630", "#f5c96a"
 PURPLE, FG, MUTED = "#9b7bff", "#f5f1ff", "#b9b0d1"
@@ -44,7 +45,7 @@ FEATURES = [
     "20. Preserve diagnostic history in app-owned folder",
 ]
 
-ROOT = Path(__file__).resolve().parent
+ROOT = user_data_dir()
 REPORT_DIR = ROOT / "disk_reports"
 
 
