@@ -5,7 +5,6 @@ on:
     branches: [main]
     paths:
       - "installer/**"
-      - "ConfigKitRecovery.bat"
       - "*.py"
       - ".github/workflows/build-windows-installer.yml"
   workflow_dispatch:
@@ -15,19 +14,65 @@ permissions:
 
 jobs:
   build-installer:
-    name: Build VIP Windows setup executable
+    name: Build self-contained VIP Windows setup executable
     runs-on: windows-latest
     steps:
       - name: Check out ConfigKit Recovery
         uses: actions/checkout@v4
 
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install PyInstaller
+        shell: pwsh
+        run: python -m pip install --upgrade pip pyinstaller
+
+      - name: Build the self-contained ConfigKit Recovery application
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $centres = @(
+            "configkit_recovery.py",
+            "backup_manager.py",
+            "restore_manager.py",
+            "repair_manager.py",
+            "error_log_manager.py",
+            "reset_manager.py",
+            "disk_manager.py",
+            "settings_manager.py",
+            "about_manager.py"
+          )
+          $buildArgs = @(
+            "-m", "PyInstaller",
+            "--noconfirm", "--clean", "--onefile", "--windowed",
+            "--name", "ConfigKitRecovery",
+            "--distpath", "dist",
+            "--workpath", "build",
+            "--specpath", "build"
+          )
+          foreach ($centre in $centres) {
+            $sourceFile = (Resolve-Path $centre).Path
+            $buildArgs += @("--add-data", "$sourceFile;.")
+          }
+          $buildArgs += "status_manager.py"
+          python @buildArgs
+          if ($LASTEXITCODE -ne 0) {
+            throw "The self-contained ConfigKit Recovery EXE build failed."
+          }
+          if (-not (Test-Path "dist/ConfigKitRecovery.exe")) {
+            throw "PyInstaller did not produce dist/ConfigKitRecovery.exe"
+          }
+
       - name: Install Inno Setup
         shell: pwsh
         run: choco install innosetup --yes --no-progress
 
-      - name: Compile ConfigKit Recovery VIP installer
+      - name: Compile the one-file VIP installer
         shell: pwsh
         run: |
+          $ErrorActionPreference = "Stop"
           $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
           if (-not (Test-Path $iscc)) {
             throw "Inno Setup compiler was not found at $iscc"
@@ -40,7 +85,11 @@ jobs:
           if (-not (Test-Path $installer)) {
             throw "Expected installer was not created: $installer"
           }
-          Get-Item $installer | Format-List Name,Length,FullName
+          $size = (Get-Item $installer).Length
+          if ($size -lt 5000000) {
+            throw "The self-contained installer is unexpectedly small ($size bytes)."
+          }
+          Write-Host "Verified self-contained installer: $installer ($size bytes)"
 
       - name: Upload installer artifact
         uses: actions/upload-artifact@v4
