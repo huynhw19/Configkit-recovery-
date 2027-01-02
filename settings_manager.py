@@ -9,8 +9,9 @@ import json
 import tkinter as tk
 from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
+from app_paths import user_data_dir
 
-ROOT = Path(__file__).resolve().parent
+ROOT = user_data_dir()
 SETTINGS_FILE = ROOT / "configkit_settings.json"
 
 BG, PANEL, GOLD = "#100d20", "#1b1630", "#f5c96a"
