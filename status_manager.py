@@ -22,6 +22,7 @@ from tkinter import filedialog, messagebox, ttk, simpledialog
 import webbrowser
 import subprocess
 import runpy
+from app_paths import user_data_dir
 
 BG = "#100d20"
 PANEL = "#1b1630"
@@ -116,17 +117,17 @@ def make_checks():
     value("Network interface name", lambda: (socket.gethostname(), True, "Hostname only; no external connection test is performed."), "System")
 
     # ConfigKit Recovery workspace and safety (10)
-    # In a PyInstaller build, keep user data beside the installed executable.
-    app_dir = (Path(sys.executable).resolve().parent
-               if getattr(sys, "frozen", False)
-               else Path(__file__).resolve().parent)
+    # Application files may be installed read-only; mutable data belongs in LocalAppData.
+    app_dir = Path(sys.executable).resolve().parent if getattr(sys, "frozen", False) else Path(__file__).resolve().parent
+    bundle_dir = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
+    data_dir = user_data_dir()
     value("Recovery app folder", path_check(app_dir), "Recovery")
-    value("Recovery app folder writable", writable_check(app_dir), "Recovery")
-    value("Scan Centre source file", path_check(app_dir / "configkit_recovery.py"), "Recovery")
-    value("Backup Centre source file", path_check(app_dir / "backup_manager.py"), "Recovery")
-    value("Restore Centre source file", path_check(app_dir / "restore_manager.py"), "Recovery")
-    value("Repair Centre source file", path_check(app_dir / "repair_manager.py"), "Recovery")
-    value("Status Centre source file", path_check(app_dir / "status_manager.py"), "Recovery")
+    value("Recovery data folder writable", writable_check(data_dir), "Recovery")
+    value("Scan Centre bundled module", path_check(bundle_dir / "configkit_recovery.py"), "Recovery")
+    value("Backup Centre bundled module", path_check(bundle_dir / "backup_manager.py"), "Recovery")
+    value("Restore Centre bundled module", path_check(bundle_dir / "restore_manager.py"), "Recovery")
+    value("Repair Centre bundled module", path_check(bundle_dir / "repair_manager.py"), "Recovery")
+    value("Status Centre bundled module", path_check(bundle_dir / "status_manager.py"), "Recovery")
     value("ZIP support", lambda: ("Available", hasattr(__import__("zipfile"), "ZipFile"), "Python ZIP archive module."), "Recovery")
     value("JSON support", lambda: ("Available", True, "Python JSON module imported."), "Recovery")
     value("SHA-256 support", lambda: ("Available", True, "SHA-256 constructor available."), "Recovery")
@@ -338,10 +339,7 @@ class StatusCentre(tk.Tk):
                    9, MUTED).pack(anchor="w", pady=8)
 
     def load_tasks(self):
-        app_dir = (Path(sys.executable).resolve().parent
-                   if getattr(sys, "frozen", False)
-                   else Path(__file__).resolve().parent)
-        task_file = app_dir / "configkit_tasks.json"
+        task_file = user_data_dir() / "configkit_tasks.json"
         try:
             if task_file.exists():
                 data = json.loads(task_file.read_text(encoding="utf-8"))
