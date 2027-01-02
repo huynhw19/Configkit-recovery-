@@ -14,6 +14,7 @@ import tkinter as tk
 from datetime import datetime, timezone
 from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
+from app_paths import user_data_dir
 
 BG = "#100d20"
 PANEL = "#1b1630"
@@ -25,7 +26,7 @@ RED = "#ff8295"
 AMBER = "#f2c879"
 GREEN = "#75dfad"
 
-LOG_PATH = Path(__file__).resolve().parent / "configkit_error_logs.jsonl"
+LOG_PATH = user_data_dir() / "configkit_error_logs.jsonl"
 LEVELS = ("DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL")
 
 
